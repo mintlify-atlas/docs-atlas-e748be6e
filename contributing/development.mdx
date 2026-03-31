@@ -1,0 +1,208 @@
+---
+title: 'Development setup'
+description: 'Set up your local environment to develop and test changes to Aquavium.nvim.'
+keywords: ['development', 'setup', 'environment', 'integration', 'highlight groups', 'project structure']
+---
+
+This page walks you through the development environment, project structure, and how to make common types of changes.
+
+## Development environment
+
+Aquavium.nvim is developed in the following environment (as of 2026/03/11):
+
+| Tool                              | Version          |
+| --------------------------------- | ---------------- |
+| Windows                           | 11 (Build 26200) |
+| Microsoft Visual Studio Community | 2026             |
+| Neovim                            | 0.11.6           |
+| WezTerm                           | Nightly          |
+
+<Note>
+  If you use the maintainer's [dotfiles](https://github.com/T-b-t-nchos/dotfiles), clone the repository to `~\source\repos\Aquavium.nvim` so the paths resolve correctly.
+</Note>
+
+## Project structure
+
+```text
+Aquavium.nvim/
+├── colors/
+│   └── Aquavium.lua              # Entry point — calls require("Aquavium").setup()
+└── lua/
+    ├── Aquavium/
+    │   ├── init.lua              # Main module — defines M.setup()
+    │   ├── colors.lua            # Color palette definitions
+    │   ├── highlights.lua        # Neovim highlight group assignments
+    │   ├── utils.lua             # Utility functions (apply_hl)
+    │   └── integrations/
+    │       ├── init.lua          # Loads and runs all integration modules
+    │       ├── bufferline.lua
+    │       ├── dashboard.lua
+    │       ├── lazy-nvim.lua
+    │       ├── markview.lua
+    │       ├── nvim-notify.lua
+    │       ├── telescope-nvim.lua
+    │       └── treesitter_context.lua
+    └── lualine/
+        └── themes/
+            └── Aquavium.lua      # Lualine theme definition
+```
+
+### Key files
+
+<AccordionGroup>
+  <Accordion title="colors/Aquavium.lua — entry point">
+    This is the file Neovim loads when you run `colorscheme Aquavium`. It simply calls `require("Aquavium").setup()` to delegate all work to the main module.
+  </Accordion>
+
+  <Accordion title="lua/Aquavium/init.lua — main module">
+    Defines `M.setup(user_options)`, which merges user options with defaults, clears existing highlights, loads the color palette, applies highlight groups, and triggers integrations. The default options are:
+
+    ```lua
+    local default_options = {
+        bold = true,
+        italic = true,
+        transparent = true
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="lua/Aquavium/colors.lua — color palette">
+    Defines the full color palette as a Lua table. When `transparent = true` is set, `bg1` is replaced with `"NONE"` so the terminal background shows through.
+
+    ```lua
+    local palette = {
+        bg1 =       "#000e1e",
+        fg =        "#cdd5e5",
+        red =       "#cc0047",
+        green =     "#73bf5e",
+        blue =      "#004584",
+        lightblue = "#4fbee3",
+        cyan =      "#63deff",
+        sky =       "#699ee0",
+        orange =    "#fdba8a",
+        yellow =    "#e8dfad",
+        purple =    "#938af8",
+        pink =      "#eeb6c7",
+        rose =      "#da9197",
+        gray =      "#7b92ae",
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="lua/Aquavium/highlights.lua — highlight groups">
+    Defines all core Neovim highlight groups using the color palette. Calls `utils.apply_hl(hl)` to apply them. This is where you add or modify highlight groups for built-in Neovim syntax.
+  </Accordion>
+
+  <Accordion title="lua/Aquavium/utils.lua — utilities">
+    Exports `apply_hl(groups)`, a helper that iterates over a table of highlight group definitions and calls `vim.api.nvim_set_hl` for each one.
+  </Accordion>
+
+  <Accordion title="lua/Aquavium/integrations/ — plugin integrations">
+    Each file handles highlight groups for a specific plugin. `integrations/init.lua` iterates over the registered module names and calls `mod.apply(colors, opts)` on each one automatically.
+  </Accordion>
+</AccordionGroup>
+
+## Testing changes locally
+
+<Steps>
+  <Step title="Clone the repository">
+    Clone Aquavium.nvim into your Neovim configuration's plugin directory, or point your plugin manager at your local clone.
+
+    ```bash
+    git clone https://github.com/T-b-t-nchos/Aquavium.nvim
+    ```
+  </Step>
+
+  <Step title="Load via lazy.nvim in development mode">
+    In your lazy.nvim plugin spec, use the `dir` key to point at your local clone instead of fetching from GitHub:
+
+    ```lua
+    {
+        dir = "~/path/to/Aquavium.nvim",
+        lazy = false,
+        priority = 1000,
+        config = function()
+            require("Aquavium").setup({})
+            vim.cmd("colorscheme Aquavium")
+        end,
+    }
+    ```
+  </Step>
+
+  <Step title="Reload Neovim to apply changes">
+    After editing any Lua file, restart Neovim (or run `:luafile %` on the changed file) to pick up your changes. Verify the highlight groups look correct in your terminal.
+  </Step>
+</Steps>
+
+## Adding or modifying highlight groups
+
+To change how a built-in syntax element looks, edit `lua/Aquavium/highlights.lua`. Add your group to the `hl` table inside `M.apply`:
+
+```lua
+function M.apply(c, opts)
+    local hl = {
+        -- existing groups ...
+        YourNewGroup = { fg = c.cyan, bold = opts.bold },
+    }
+
+    utils.apply_hl(hl)
+end
+```
+
+Use the color names from `colors.lua` (for example, `c.cyan`, `c.purple`, `c.rose`) to keep the palette consistent.
+
+## Adding a new integration
+
+<Steps>
+  <Step title="Create a new file in lua/Aquavium/integrations/">
+    Name the file after the plugin, for example `my-plugin.lua`.
+  </Step>
+
+  <Step title="Implement the M.apply function">
+    Your file must export a `M.apply(colors, opts)` function. Use `utils.apply_hl` to apply the highlight table:
+
+    ```lua
+    local utils = require("Aquavium.utils")
+    local M = {}
+
+    function M.apply(c, opts)
+        local hl = {
+            -- Map plugin highlight groups to palette colors.
+            -- Example from nvim-notify:
+            NotifyERRORBody   = { fg = c.rose },
+            NotifyERRORBorder = { link = "NotifyERRORBody" },
+            NotifyERRORTitle  = { link = "NotifyERRORBody" },
+            NotifyERRORIcon   = { link = "NotifyERRORBody" },
+
+            NotifyINFOBody    = { fg = c.lightblue },
+            NotifyINFOBorder  = { link = "NotifyINFOBody" },
+            NotifyINFOTitle   = { link = "NotifyINFOBody" },
+            NotifyINFOIcon    = { link = "NotifyINFOBody" },
+        }
+
+        utils.apply_hl(hl)
+    end
+
+    return M
+    ```
+  </Step>
+
+  <Step title="Register the module in integrations/init.lua">
+    Add the filename (without `.lua`) to the `modules` table in `lua/Aquavium/integrations/init.lua`:
+
+    ```lua
+    local modules = {
+        "bufferline",
+        "dashboard",
+        "lazy-nvim",
+        "markview",
+        "nvim-notify",
+        "telescope-nvim",
+        "treesitter_context",
+        "my-plugin",   -- add your new integration here
+    }
+    ```
+
+    `integrations/init.lua` automatically calls `mod.apply(colors, opts)` on every module in this list.
+  </Step>
+</Steps>

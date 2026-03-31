@@ -1,0 +1,58 @@
+---
+title: "bufferline.nvim"
+description: "Aquavium.nvim automatically applies a matching highlight palette to bufferline.nvim's tab bar when the plugin is detected."
+keywords: ["bufferline", "integration", "tabs", "buffer bar"]
+---
+
+[bufferline.nvim](https://github.com/akinsho/bufferline.nvim) renders a styled buffer list along the top of the editor. Without theme integration, bufferline uses its own default colors, which can clash with the rest of your color scheme. Aquavium.nvim overrides the relevant highlight groups so the tab bar blends seamlessly with the rest of the UI.
+
+## What gets styled
+
+The integration sets the following highlight groups (defined in `lua/Aquavium/integrations/bufferline.lua`):
+
+| Highlight group | Effect |
+|---|---|
+| `BufferLineFill` | Background of the empty tab bar area (`bg1`) |
+| `BufferLineBackground` | Inactive buffer labels — gray foreground on `bg1` |
+| `BufferLineSeparator` | Tab separator — `bg1` background (invisible blend) |
+| `BufferLineSeparatorVisible` | Separator for visible but unfocused buffers |
+| `BufferLineSeparatorSelected` | Separator for the active buffer |
+| `BufferLineBufferVisible` | Visible but unfocused buffer background (`bg1`) |
+| `BufferLineCloseButton` | Close button background (`bg1`) |
+| `BufferLineCloseButtonVisible` | Close button background when buffer is visible |
+| `BufferLineIndicatorSelected` | Active-buffer indicator — cyan foreground, optionally bold |
+| `BufferLineBufferSelected` | Active buffer label — full-foreground text, optionally bold |
+
+The `bold` attribute on `BufferLineIndicatorSelected` and `BufferLineBufferSelected` respects the `bold` option you pass to `require("Aquavium").setup()`.
+
+## Installation
+
+Add bufferline.nvim to your plugin list. Because Aquavium.nvim applies integrations via `vim.schedule` after `setup()` runs, you only need to ensure Aquavium.nvim loads first.
+
+```lua
+-- lazy.nvim
+{
+    "T-b-t-nchos/Aquavium.nvim",
+    lazy = false,
+    priority = 1000,        -- load before other plugins
+    config = function()
+        require("Aquavium").setup()
+        vim.cmd("colorscheme Aquavium")
+    end,
+},
+{
+    "akinsho/bufferline.nvim",
+    dependencies = { "nvim-tree/nvim-web-devicons" },
+    config = function()
+        require("bufferline").setup()
+    end,
+},
+```
+
+<Note>
+Set `priority = 1000` on the Aquavium.nvim spec so it loads before bufferline.nvim. This guarantees that Aquavium's highlight groups are applied after bufferline registers its own defaults.
+</Note>
+
+## No extra configuration needed
+
+The integration activates automatically. Once Aquavium.nvim detects that bufferline.nvim is present, it calls `utils.apply_hl` with the highlight table shown above. You do not need to pass any bufferline-specific options to `require("Aquavium").setup()`.

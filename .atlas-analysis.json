@@ -1,0 +1,70 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "Aquavium.nvim",
+  "projectDescription": "An aquarium-themed Neovim color scheme designed for transparent terminal backgrounds, with support for popular plugins like bufferline, lualine, and nvim-treesitter.",
+  "theme": "willow",
+  "primaryColor": "#0577cc",
+  "lightColor": "#044c9c",
+  "darkColor": "#5ea439",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "configuration"
+            ]
+          },
+          {
+            "group": "Customization",
+            "pages": [
+              "customization/options",
+              "customization/colors",
+              "customization/transparency"
+            ]
+          },
+          {
+            "group": "Plugin Integrations",
+            "pages": [
+              "integrations/overview",
+              "integrations/bufferline",
+              "integrations/lualine",
+              "integrations/treesitter",
+              "integrations/other-plugins"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing/guidelines",
+              "contributing/development"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Aquarium-themed color palette with deep oceanic blues, cyans, and purples",
+    "Designed for transparent terminal backgrounds (recommended: #000 at 70% opacity)",
+    "Support for nvim-treesitter syntax highlighting",
+    "Built-in lualine theme with automatic setup",
+    "Integrations for bufferline, dashboard-nvim, lazy.nvim, Markview, nvim-notify, and treesitter-context",
+    "Configurable bold, italic, and transparency options",
+    "Dynamic mode indicator with color-coded status messages",
+    "MIT licensed with Neovim 0.11+ requirement"
+  ],
+  "publicApiSurface": [
+    "require('Aquavium').setup(opts)",
+    "vim.cmd('colorscheme Aquavium')",
+    "opts.bold — enable/disable bold style (default: true)",
+    "opts.italic — enable/disable italic style (default: true)",
+    "opts.transparent — enable/disable transparent background (default: true)",
+    "require('Aquavium.colors').setup(opts) — returns color palette",
+    "lualine theme: 'Aquavium'"
+  ]
+}

@@ -1,0 +1,59 @@
+---
+title: "Plugin integrations"
+description: "Aquavium.nvim automatically applies highlight groups for supported plugins when they are loaded — no extra configuration required."
+keywords: ["integrations", "plugins", "bufferline", "lualine", "treesitter", "dashboard", "lazy", "markview", "nvim-notify"]
+---
+
+Aquavium.nvim ships with built-in support for a set of popular Neovim plugins. When you call `require("Aquavium").setup()`, the theme detects which supported plugins are already loaded and applies matching highlight groups to each one automatically.
+
+## How automatic detection works
+
+Integrations are applied inside a `vim.schedule` callback at the end of `setup()`. This defers execution until after the current event loop tick, giving plugins that load alongside Aquavium.nvim a chance to register themselves first. As a result, you do not need to call any extra integration-specific setup function — just install the plugin and let Aquavium.nvim handle the rest.
+
+```lua
+-- From lua/Aquavium/init.lua
+local function apply_integrations()
+    local ok, integrations = pcall(require, "Aquavium.integrations")
+    if not ok then return end
+
+    vim.schedule(function()
+        integrations.apply(M.colors, M.meta)
+    end)
+end
+```
+
+<Note>
+Integrations are applied automatically — install a supported plugin and Aquavium.nvim will style it without any additional configuration on your part.
+</Note>
+
+## Supported plugins
+
+<CardGroup cols={2}>
+  <Card title="bufferline.nvim" icon="layout-panel-top" href="/integrations/bufferline">
+    Styled buffer tab bar with active-buffer indicators and separator highlights.
+  </Card>
+  <Card title="lualine.nvim" icon="panel-bottom" href="/integrations/lualine">
+    Full status-line theme with per-mode color mapping for normal, insert, visual, replace, and more.
+  </Card>
+  <Card title="nvim-treesitter" icon="tree-pine" href="/integrations/treesitter">
+    Extended Tree-sitter capture groups for operators, conditionals, loops, and coroutines.
+  </Card>
+  <Card title="nvim-treesitter-context" icon="rows-3" href="/integrations/treesitter">
+    Context window styled to match the Aquavium background with a lightblue underline separator.
+  </Card>
+  <Card title="dashboard-nvim" icon="layout-dashboard" href="/integrations/other-plugins">
+    Header and footer highlights tuned to the Aquavium palette.
+  </Card>
+  <Card title="lazy.nvim" icon="package" href="/integrations/other-plugins">
+    Reason-tag colors for runtime, event, keys, source, filetype, command, and import entries.
+  </Card>
+  <Card title="Markview.nvim" icon="file-text" href="/integrations/other-plugins">
+    Heading levels, code blocks, quotes, links, lists, and checkboxes styled for Markdown previews.
+  </Card>
+  <Card title="nvim-notify" icon="bell" href="/integrations/other-plugins">
+    Notification severity levels (ERROR, WARN, INFO, DEBUG, TRACE) each mapped to a distinct palette color.
+  </Card>
+  <Card title="telescope.nvim" icon="telescope" href="/integrations/other-plugins">
+    Telescope picker border styled in the Aquavium gray tone for a clean, unobtrusive look.
+  </Card>
+</CardGroup>

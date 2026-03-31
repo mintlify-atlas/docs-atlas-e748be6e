@@ -1,0 +1,72 @@
+---
+title: "Configuration"
+description: "Configure Aquavium.nvim using the setup() function to control bold, italic, and transparency settings."
+---
+
+Call `require("Aquavium").setup(opts)` before activating the color scheme. You can pass any combination of options — unset keys fall back to their defaults.
+
+## Default configuration
+
+If you call `setup()` with no arguments, these defaults apply:
+
+```lua
+require("Aquavium").setup({
+    bold = true,
+    italic = true,
+    transparent = true,
+})
+```
+
+## Options
+
+<ParamField path="bold" type="boolean" default="true">
+  Enable or disable bold text styling. When `true`, groups such as `MatchParen`, the selected bufferline buffer, the lualine mode indicator, and plugin-specific groups (e.g., dashboard headers) render in bold.
+</ParamField>
+
+<ParamField path="italic" type="boolean" default="true">
+  Enable or disable italic text styling. When `true`, highlight groups such as comments and special tokens render in italics.
+</ParamField>
+
+<ParamField path="transparent" type="boolean" default="true">
+  Enable or disable the transparent background. When `true`, the background color is set to `NONE`, allowing your terminal's configured background (including wallpaper) to show through. When `false`, the background uses `#000e1e`.
+</ParamField>
+
+## Activating the color scheme
+
+After calling `setup()`, activate Aquavium with:
+
+```lua
+vim.cmd("colorscheme Aquavium")
+```
+
+Alternatively, you can omit the explicit `setup()` call entirely. When Neovim processes `colorscheme Aquavium`, it runs `colors/Aquavium.lua`, which calls `require("Aquavium").setup()` with all defaults automatically. Only use this approach if you are happy with the default options.
+
+Once the color scheme is active, `vim.g.colors_name` is automatically set to `"Aquavium"`.
+
+## How options are merged
+
+`setup()` uses `vim.tbl_deep_extend("force", ...)` to merge your options into the defaults. This means you only need to specify the values you want to change — any option you omit keeps its default value.
+
+```lua
+-- Only disable italic; bold and transparent remain true
+require("Aquavium").setup({
+    italic = false,
+})
+```
+
+## Disabling all options
+
+To use Aquavium with a solid background and no bold or italic styling:
+
+```lua
+require("Aquavium").setup({
+    bold = false,
+    italic = false,
+    transparent = false,
+})
+vim.cmd("colorscheme Aquavium")
+```
+
+<Note>
+  If lualine.nvim is loaded when `setup()` runs, Aquavium automatically applies its lualine theme by calling `lualine.setup()` with `options.theme = "Aquavium"`. You do not need to configure lualine separately.
+</Note>

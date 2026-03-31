@@ -1,97 +1,58 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Aquavium.nvim"
+description: "An aquarium-themed color scheme for Neovim, designed for transparent terminal backgrounds."
 ---
 
-## Setting up
+Aquavium.nvim brings the serene depths of an aquarium to your Neovim editor. Featuring a deep oceanic palette of blues, cyans, and purples, it is designed from the ground up for terminals with transparent backgrounds — letting your wallpaper shine through while keeping your code beautifully readable.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Get Aquavium.nvim installed and running in minutes using lazy.nvim or your preferred plugin manager.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Configuration" icon="sliders" href="/configuration">
+    Learn how to configure Aquavium.nvim and activate the color scheme in your Neovim setup.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Customization" icon="palette" href="/customization/options">
+    Adjust bold, italic, and transparency settings to match your personal preferences.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Plugin Integrations" icon="puzzle-piece" href="/integrations/overview">
+    See which plugins are supported out of the box, including bufferline, lualine, and treesitter.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Get started
 
-Everything you need to create world-class documentation.
+<Steps>
+  <Step title="Set up your terminal">
+    Configure your terminal emulator (e.g., WezTerm) with a transparent background. The recommended settings are a black background (`#000000`) at 70% opacity.
+  </Step>
+  <Step title="Install with lazy.nvim">
+    Add Aquavium.nvim to your Neovim plugin configuration:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+    ```lua lazy.nvim
+    {
+        "T-b-t-nchos/Aquavium.nvim",
+        lazy = false,
+        priority = 1000,
+        config = function()
+            require("Aquavium").setup({
+                bold = true,
+                italic = true,
+                transparent = true,
+            })
+            vim.cmd("colorscheme Aquavium")
+        end,
+    },
+    ```
+  </Step>
+  <Step title="Apply the color scheme">
+    Reload Neovim. The Aquavium color scheme will be applied automatically on startup.
+  </Step>
+  <Step title="Explore integrations">
+    Check the [Plugin Integrations](/integrations/overview) section to enable support for bufferline, lualine, treesitter-context, and more.
+  </Step>
+</Steps>
 
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+  Aquavium.nvim requires **Neovim 0.11+**. Make sure your Neovim installation is up to date before proceeding.
+</Note>
